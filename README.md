@@ -1,3 +1,7 @@
+# Visionary AI Technologies
+
+Source for [visionaryaitechnologies.com](https://www.visionaryaitechnologies.com/). Pushes to `main` deploy automatically to Vercel.
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
