@@ -25,29 +25,31 @@ This writes the complete site to `out/`. Every route is a folder with its own `i
 
 ## Deploy
 
-Copy the contents of `out/` to the web root of the server. A minimal nginx location:
+The site runs on our own server behind nginx. Copy the build to the web root:
 
-```nginx
-root /var/www/visionaryaitechnologies;
-index index.html;
-error_page 404 /404.html;
-
-location /_next/static/ {
-  add_header Cache-Control "public, max-age=31536000, immutable";
-}
+```bash
+npm run build
+rsync -az --delete out/ USER@SERVER:/var/www/visionaryaitechnologies/site/
 ```
+
+The server-side pieces are in `server/`:
+
+- `nginx-site.conf`: the server blocks (HTTP to HTTPS, apex to `www`).
+- `nginx-site-rules.conf`: the shared rules, installed as `/etc/nginx/snippets/vait-site.conf`. It sets the web root, caching, security headers, redirects for old addresses and the contact endpoint.
+- `php-fpm-pool.conf`: a small on-demand PHP pool used only by the contact form.
+- `contact.php`: the contact form endpoint, installed at `/var/www/visionaryaitechnologies/api/contact.php`, outside the web root.
 
 Vercel deployments from Git are switched off in `vercel.json`.
 
 ## Contact form
 
-The form posts JSON (`name`, `email`, `phone`, `subject`, `message`) to the URL in `NEXT_PUBLIC_CONTACT_ENDPOINT`, read at build time:
+The form posts JSON (`name`, `email`, `phone`, `subject`, `message`) to `/api/contact` on the same host. `server/contact.php` validates it and delivers it to the support mailbox through the server's own mail system. A hidden honeypot field and an nginx rate limit keep most automated spam out.
+
+To build a copy with no endpoint (for a host that cannot run it), set the variable to an empty string. The form then opens the visitor's email app with the message filled in:
 
 ```bash
-NEXT_PUBLIC_CONTACT_ENDPOINT=https://example.com/api/contact npm run build
+NEXT_PUBLIC_CONTACT_ENDPOINT= npm run build
 ```
-
-If the variable is not set, submitting the form opens the visitor's email app with the message filled in, addressed to the support mailbox.
 
 ## Where things are
 
@@ -55,3 +57,4 @@ If the variable is not set, submitting the form opens the visitor's email app wi
 - `app/`: one folder per page.
 - `components/`: sections and interface pieces. `sightlines.tsx` is the animated hero graphic.
 - `public/`: logo, favicons and project screenshots.
+- `server/`: nginx, PHP and contact endpoint files for the production server.

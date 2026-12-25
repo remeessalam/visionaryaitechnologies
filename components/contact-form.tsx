@@ -5,16 +5,18 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, type FormEvent } from "react";
 import { allServices, company } from "@/lib/content";
 
-// Where the form posts its JSON. Set NEXT_PUBLIC_CONTACT_ENDPOINT at build
-// time once a mail endpoint exists on the server. Without it, the form opens
-// the visitor's email app with the message already written.
-const ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ?? "";
+// Where the form posts its JSON: the mail endpoint on our own server (see
+// server/contact.php). Building with NEXT_PUBLIC_CONTACT_ENDPOINT="" turns
+// the endpoint off, and the form then opens the visitor's email app with the
+// message already written.
+const ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ?? "/api/contact";
 
-type Values = { name: string; email: string; phone: string; subject: string; message: string };
+// `website` is a honeypot: hidden from people, so only bots fill it in.
+type Values = { name: string; email: string; phone: string; subject: string; message: string; website: string };
 type Errors = Partial<Record<keyof Values, string>>;
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "error"; text: string } | { kind: "handoff" };
 
-const empty: Values = { name: "", email: "", phone: "", subject: "", message: "" };
+const empty: Values = { name: "", email: "", phone: "", subject: "", message: "", website: "" };
 
 function validate(v: Values): Errors {
   const e: Errors = {};
@@ -108,6 +110,10 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5">
+      <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
+        <label htmlFor="contact-website">Leave this field empty</label>
+        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} />
+      </div>
       <div className={`grid gap-5 ${compact ? "" : "sm:grid-cols-2"}`}>
         {field("name", "Name", { autoComplete: "name" })}
         {field("email", "Email", { type: "email", autoComplete: "email" })}
