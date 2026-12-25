@@ -1,74 +1,57 @@
 # Visionary AI Technologies
 
-Source for [visionaryaitechnologies.com](https://www.visionaryaitechnologies.com/). Pushes to `main` deploy automatically to Vercel.
+Source for [visionaryaitechnologies.com](https://www.visionaryaitechnologies.com/).
 
-# Getting Started with Create React App
+The site is built with Next.js, React, Tailwind CSS and Motion, and is exported as plain static files. No Node process is needed in production: any web server (nginx, Apache, Caddy) can serve the `out/` folder.
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Develop
 
-## Available Scripts
+Requires Node 20.9 or newer.
 
-In the project directory, you can run:
+```bash
+npm install
+npm run dev
+```
 
-### `npm start`
+Open http://localhost:3000.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Build
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm run build
+```
 
-### `npm test`
+This writes the complete site to `out/`. Every route is a folder with its own `index.html` (for example `out/about/index.html`), so no rewrite rules are needed. `out/404.html` is the not-found page.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Deploy
 
-### `npm run build`
+Copy the contents of `out/` to the web root of the server. A minimal nginx location:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```nginx
+root /var/www/visionaryaitechnologies;
+index index.html;
+error_page 404 /404.html;
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+location /_next/static/ {
+  add_header Cache-Control "public, max-age=31536000, immutable";
+}
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Vercel deployments from Git are switched off in `vercel.json`.
 
-### `npm run eject`
+## Contact form
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+The form posts JSON (`name`, `email`, `phone`, `subject`, `message`) to the URL in `NEXT_PUBLIC_CONTACT_ENDPOINT`, read at build time:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+NEXT_PUBLIC_CONTACT_ENDPOINT=https://example.com/api/contact npm run build
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+If the variable is not set, submitting the form opens the visitor's email app with the message filled in, addressed to the support mailbox.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Where things are
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- `lib/content.ts`: all copy and data (services, projects, process steps, testimonials, contact details).
+- `app/`: one folder per page.
+- `components/`: sections and interface pieces. `sightlines.tsx` is the animated hero graphic.
+- `public/`: logo, favicons and project screenshots.

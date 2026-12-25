@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Colours are taken from the logo: the wordmark blue and the two ends of the V. */
+  --color-paper: #ffffff;
+  --color-mist: #f1f5fb;
+  --color-line: #d7e0ee;
+  --color-ink: #0d1f45;
+  --color-slate: #4a5878;
+  --color-brand: #2a5fa4;
+  --color-deep: #264190;
+  --color-cyan: #14a1e6;
+  --color-sky: #8fd3f6;
+  --color-night: #091632;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-flow: flow 2.4s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes flow {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(400%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-stretch: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-deep);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* Display type: the wide cut of Mona Sans, echoing the geometric caps of the logo. */
+  .display {
+    font-stretch: 122%;
+    font-weight: 620;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .heading {
+    font-stretch: 114%;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  .section {
+    padding-block: clamp(4.5rem, 10vw, 9rem);
+  }
+
+  .prose-lead {
+    font-size: clamp(1.0625rem, 0.6vw + 0.95rem, 1.3125rem);
+    line-height: 1.55;
+    color: var(--color-slate);
+    max-width: 38rem;
+    text-wrap: pretty;
+  }
+
+  /* Text field shared by the contact forms. */
+  .field {
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    padding: 0.875rem 1rem;
+    font-size: 1rem;
+    color: var(--color-ink);
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .field::placeholder {
+    color: #8b97b1;
+  }
+
+  .field:hover {
+    border-color: #b9c6dc;
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 4px rgb(42 95 164 / 0.14);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: #c2334d;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-flow {
+    animation: none;
+  }
+}
